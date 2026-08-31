@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mega Gym">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0d12">
+<title>Mega Gym Tracker</title>
+<style>
+:root{
+  --bg:#0a0d12; --panel:#111720; --panel2:#171f2b; --line:#263141;
+  --text:#f7f9fc; --muted:#8d9aad; --accent:#0a84ff; --accent2:#14365b;
+  --green:#30d158; --red:#ff453a; --yellow:#ffd60a; --input:#0d131b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",sans-serif}
+body{min-height:100%;padding-bottom:max(84px,calc(68px + env(safe-area-inset-bottom)))}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:760px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 14px 20px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 14px}
+.brand-small{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.brand-title{font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin-top:2px}
+.timer-pill{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:9px 12px;min-width:96px;text-align:center}
+.timer-pill small{display:block;color:var(--muted);font-size:10px;margin-bottom:2px}.timer-pill strong{font-size:20px;font-variant-numeric:tabular-nums}
+.day-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.day-btn{min-height:48px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;font-weight:750}
+.day-btn.active{background:var(--accent);border-color:var(--accent)}
+.hero{background:linear-gradient(145deg,#121a25,#0d141e);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.hero-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.hero h2{margin:0;font-size:21px;letter-spacing:-.02em}.hero p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.hero-chip{font-size:11px;border-radius:999px;padding:7px 9px;background:var(--accent2);white-space:nowrap}
+.session-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.meta-box{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;padding:9px}.meta-box label{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.meta-box input{width:100%;min-height:36px;background:transparent;border:0;color:var(--text);font-size:16px;outline:none}
+.action-row{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin:12px 0 8px}
+.big-btn{min-height:50px;border:0;border-radius:15px;color:#fff;font-weight:800}.start{background:var(--accent)}.save{background:var(--green);color:#07120a}
+.secondary-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.secondary-btn{min-height:44px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);font-weight:650}
+.section-label{display:flex;justify-content:space-between;align-items:end;margin:18px 2px 9px}.section-label h3{margin:0;font-size:18px}.section-label span{color:var(--muted);font-size:11px}
+.exercise{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:10px 0}
+.ex-head{padding:14px 14px 10px;display:flex;justify-content:space-between;gap:10px}.ex-title{font-size:17px;font-weight:800;letter-spacing:-.01em}.ex-sub{color:var(--muted);font-size:12px;margin-top:4px}
+.prev{max-width:44%;text-align:right;font-size:10px;color:var(--muted);line-height:1.35}.prev b{color:var(--text)}
+.note{padding:0 14px 10px;color:#c6d0dd;font-size:11px;line-height:1.35}
+.set-head,.set-row{display:grid;grid-template-columns:40px 1fr 1fr 52px;gap:8px;align-items:center}
+.set-head{padding:0 11px 6px;color:var(--muted);font-size:10px;text-align:center}
+.set-row{border-top:1px solid var(--line);padding:8px 11px}.set-num{text-align:center;color:var(--muted);font-size:12px}
+.set-row input{min-width:0;width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--input);color:var(--text);text-align:center;font-size:17px;outline:none}
+.done-btn{min-height:44px;border:1px solid var(--line);background:var(--input);color:var(--muted);border-radius:12px;font-size:18px}
+.done-btn.on{background:#17371f;color:var(--green);border-color:#275a32}
+.rest-btn{margin:0 11px 11px;width:calc(100% - 22px);min-height:42px;border-radius:12px;border:1px solid var(--line);background:#101b29;color:#cfe5ff;font-weight:700}
+.tip{background:#101824;border-left:3px solid var(--accent);border-radius:12px;padding:12px 13px;color:#d0dae7;font-size:12px;line-height:1.45;margin:14px 0}
+.view{display:none}.view.active{display:block}
+.history-card,.progress-card,.settings-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:13px;margin:9px 0}
+.history-title{font-weight:800;font-size:14px}.history-detail{color:var(--muted);font-size:11px;line-height:1.5;margin-top:6px}.history-top{display:flex;justify-content:space-between;gap:8px}
+.tiny-btn{border:1px solid var(--line);background:var(--input);color:var(--text);border-radius:10px;min-height:34px;padding:5px 9px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px;text-align:center}.stat strong{display:block;font-size:20px}.stat span{font-size:10px;color:var(--muted)}
+.settings-card p{color:var(--muted);font-size:12px;line-height:1.45}.settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.settings-actions button{min-height:44px;border:1px solid var(--line);background:var(--input);color:var(--text);border-radius:12px;font-weight:700}
+.status{color:#cbd6e4;font-size:12px;min-height:18px;margin:10px 2px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(13,18,25,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:7px 10px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);z-index:40}
+.nav-btn{border:0;background:transparent;color:var(--muted);min-height:48px;border-radius:12px;font-size:11px;font-weight:700}.nav-btn .ico{display:block;font-size:20px;line-height:1;margin-bottom:4px}.nav-btn.active{color:var(--accent)}
+.rest-overlay{position:fixed;inset:0;background:rgba(0,0,0,.74);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}.rest-overlay.show{display:flex}.rest-box{width:min(360px,100%);background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:22px;text-align:center}.rest-box h4{margin:0 0 4px;font-size:20px}.rest-count{font-size:58px;font-weight:900;letter-spacing:-.04em;margin:10px 0}.rest-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rest-actions button{min-height:46px;border-radius:13px;border:1px solid var(--line);background:var(--input);color:var(--text);font-weight:700}
+@media(max-width:410px){.brand-title{font-size:27px}.session-meta{grid-template-columns:1fr}.set-head,.set-row{grid-template-columns:34px 1fr 1fr 46px}.prev{max-width:47%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="workoutView" class="view active">
+    <div class="topbar">
+      <div><div class="brand-small">MEGA GYM • BRAMPTON</div><div class="brand-title">Workout</div></div>
+      <div class="timer-pill"><small>SESSION</small><strong id="timer">00:00</strong></div>
+    </div>
+
+    <div class="day-picker">
+      <button class="day-btn" data-day="A">Day A</button>
+      <button class="day-btn" data-day="B">Day B</button>
+      <button class="day-btn" data-day="C">Day C</button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-row">
+        <div><h2 id="heroTitle"></h2><p id="heroFocus"></p></div>
+        <div class="hero-chip">30–35 MIN</div>
+      </div>
+      <div class="session-meta">
+        <div class="meta-box"><label>SESSION DATE</label><input id="sessionDate" type="date"></div>
+        <div class="meta-box"><label>BODY WEIGHT (OPTIONAL)</label><input id="bodyWeight" inputmode="decimal" placeholder="e.g. 195"></div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button id="timerBtn" class="big-btn start">Start Workout</button>
+      <button id="saveBtn" class="big-btn save">Save Workout</button>
+    </div>
+    <div class="secondary-row">
+      <button id="clearBtn" class="secondary-btn">Clear Entries</button>
+      <button id="resetTimerBtn" class="secondary-btn">Reset Timer</button>
+    </div>
+
+    <div class="section-label"><h3>Exercises</h3><span id="setCount"></span></div>
+    <div id="workout"></div>
+
+    <div class="tip"><b>Progression:</b> keep most sets around 1–2 reps in reserve. Once you hit the top of the rep range across every working set with clean form, increase the load next time.</div>
+    <div id="status" class="status" aria-live="polite"></div>
+  </div>
+
+  <div id="historyView" class="view">
+    <div class="topbar"><div><div class="brand-small">YOUR TRAINING</div><div class="brand-title">History</div></div></div>
+    <div id="historyStats" class="stat-grid"></div>
+    <div class="section-label"><h3>Saved Workouts</h3><span>Newest first</span></div>
+    <div id="history"></div>
+  </div>
+
+  <div id="progressView" class="view">
+    <div class="topbar"><div><div class="brand-small">STRENGTH TRACKING</div><div class="brand-title">Progress</div></div></div>
+    <div class="progress-card">
+      <div class="history-title">Latest recorded loads</div>
+      <div class="history-detail">Your most recent working weights for each exercise are shown here automatically.</div>
+    </div>
+    <div id="progressList"></div>
+  </div>
+
+  <div id="settingsView" class="view">
+    <div class="topbar"><div><div class="brand-small">DATA & BACKUP</div><div class="brand-title">Settings</div></div></div>
+    <div class="settings-card">
+      <div class="history-title">Protect your workout log</div>
+      <p>Your sessions are stored on this device. Export a backup occasionally so you can restore your history if you change phones, clear Safari data, or move the tracker.</p>
+      <div class="settings-actions">
+        <button id="backupBtn">Backup Data</button>
+        <button id="csvBtn">Export CSV</button>
+        <button id="restoreBtn">Restore Backup</button>
+        <button id="eraseBtn">Erase All Data</button>
+      </div>
+      <input id="restoreFile" type="file" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="settings-card">
+      <div class="history-title">How saving works</div>
+      <p>One workout is stored per Day A/B/C for each calendar date. If you tap Save again on the same day, it updates that workout rather than creating a duplicate.</p>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="App navigation">
+  <button class="nav-btn active" data-view="workoutView"><span class="ico">🏋️</span>Workout</button>
+  <button class="nav-btn" data-view="historyView"><span class="ico">🕘</span>History</button>
+  <button class="nav-btn" data-view="progressView"><span class="ico">📈</span>Progress</button>
+  <button class="nav-btn" data-view="settingsView"><span class="ico">⚙️</span>Settings</button>
+</nav>
+
+<div id="restOverlay" class="rest-overlay" role="dialog" aria-modal="true" aria-label="Rest timer">
+  <div class="rest-box">
+    <h4>Rest Timer</h4>
+    <div class="rest-count" id="restCount">60</div>
+    <div class="rest-actions"><button id="skipRest">Skip</button><button id="addRest">+30 sec</button></div>
+  </div>
+</div>
+
+<script>
+const PLANS = {"A": {"title": "Upper Chest + Squat + Arms", "focus": "Strength • Upper Chest • Arms", "exercises": [{"name": "Incline Smith Machine Press", "sets": 3, "reps": "5–8", "rest": 105, "note": "Upper-chest strength. Keep shoulder blades set."}, {"name": "Hack Squat", "sets": 3, "reps": "6–10", "rest": 90, "note": "Controlled depth and strong drive up."}, {"name": "Chest-Supported Machine Row", "sets": 3, "reps": "6–10", "rest": 80, "note": "Heavy but strict; avoid momentum."}, {"name": "Smith Machine Romanian Deadlift", "sets": 2, "reps": "6–10", "rest": 90, "note": "Hamstrings and glutes. Slow eccentric."}, {"name": "Pec Deck / Machine Fly", "sets": 2, "reps": "10–15", "rest": 45, "note": "Superset with preacher curls."}, {"name": "Machine Preacher Curl", "sets": 3, "reps": "8–12", "rest": 45, "note": "Full extension; controlled negative."}, {"name": "Rope Triceps Pressdown", "sets": 2, "reps": "8–12", "rest": 45, "note": "Keep elbows fixed. Superset with curls to save time."}]}, "B": {"title": "Chest Thickness + Back + Legs", "focus": "Chest • Back • Quads", "exercises": [{"name": "Plate-Loaded Chest Press", "sets": 3, "reps": "6–10", "rest": 105, "note": "Heavy chest press with controlled lowering."}, {"name": "45° Leg Press", "sets": 3, "reps": "8–12", "rest": 90, "note": "Controlled depth; don't bounce the bottom."}, {"name": "Neutral-Grip Lat Pulldown", "sets": 3, "reps": "6–10", "rest": 80, "note": "Drive elbows down toward your sides."}, {"name": "Machine Shoulder Press", "sets": 2, "reps": "8–12", "rest": 70, "note": "Direct shoulder work without much setup time."}, {"name": "Low-to-High Cable Fly", "sets": 2, "reps": "10–15", "rest": 45, "note": "Upper-chest bias. Superset with curls."}, {"name": "Preacher Curl Machine", "sets": 3, "reps": "8–12", "rest": 45, "note": "Push close to failure on the final set."}]}, "C": {"title": "Chest Volume + Posterior Legs + Arms", "focus": "Chest • Hamstrings • Arms", "exercises": [{"name": "Machine Chest Press", "sets": 3, "reps": "6–10", "rest": 105, "note": "Use the machine that feels strongest and best on your shoulders."}, {"name": "Pendulum Squat or Hack Squat", "sets": 3, "reps": "6–10", "rest": 90, "note": "Use a slightly different stance from Day A."}, {"name": "Seated Cable / Machine Row", "sets": 3, "reps": "8–12", "rest": 80, "note": "Brief squeeze at full contraction."}, {"name": "Seated Leg Curl", "sets": 2, "reps": "10–15", "rest": 60, "note": "Full stretch and hard contraction."}, {"name": "Pec Deck", "sets": 2, "reps": "10–15", "rest": 45, "note": "Controlled stretch. Superset with hammer curls."}, {"name": "Cable Rope Hammer Curl", "sets": 3, "reps": "8–12", "rest": 45, "note": "Neutral grip; brachialis and forearm emphasis."}, {"name": "Overhead Cable Triceps Extension", "sets": 2, "reps": "10–15", "rest": 45, "note": "Long-head triceps focus. Superset with hammer curls."}]}};
+const KEY='mega_gym_iphone_v2';
+let state={activeDay:'A',logs:[],draft:{A:{},B:{},C:{}},done:{A:{},B:{},C:{}},bodyWeight:'',elapsed:0};
+let sessionTimer=null, restTimer=null, restRemaining=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const d=new Date(),x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+function load(){try{
+  let s=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(!s){
+    const old=JSON.parse(localStorage.getItem('mega_gym_tracker_v1')||'null');
+    if(old&&typeof old==='object'){
+      s=old;
+      localStorage.setItem(KEY,JSON.stringify(old));
+    }
+  }
+  if(s&&typeof s==='object')state=Object.assign(state,s)
+}catch(e){}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
+function fmtTime(sec){const m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');return m+':'+s}
+function setStatus(t){$('status').textContent=t}
+function lastEx(day,name){const logs=state.logs.filter(x=>x.day===day).sort((a,b)=>b.savedAt-a.savedAt);for(const l of logs){const e=l.exercises.find(x=>x.name===name);if(e)return e}return null}
+function collect(){
+  document.querySelectorAll('[data-entry]').forEach(i=>state.draft[state.activeDay][i.dataset.entry]=i.value.trim());
+  state.bodyWeight=$('bodyWeight').value.trim();persist()
+}
+function renderWorkout(){
+  document.querySelectorAll('.day-btn').forEach(b=>b.classList.toggle('active',b.dataset.day===state.activeDay));
+  const p=PLANS[state.activeDay];
+  $('heroTitle').textContent=p.title;$('heroFocus').textContent=p.focus;
+  $('setCount').textContent=p.exercises.reduce((n,e)=>n+e.sets,0)+' working sets';
+  $('bodyWeight').value=state.bodyWeight||'';
+  const box=$('workout');box.innerHTML='';
+  p.exercises.forEach((e,ei)=>{
+    const prev=lastEx(state.activeDay,e.name), prevText=prev?prev.sets.filter(s=>s.weight||s.reps).map(s=>(s.weight||'—')+' × '+(s.reps||'—')).join(' | '):'No previous workout';
+    let rows='';
+    for(let si=0;si<e.sets;si++){
+      const wk=`${ei}-${si}-w`,rk=`${ei}-${si}-r`,dk=`${ei}-${si}-d`;
+      const isDone=!!state.done[state.activeDay][dk];
+      rows+=`<div class="set-row">
+        <div class="set-num">${si+1}</div>
+        <input data-entry="${wk}" inputmode="decimal" placeholder="Weight" value="${esc(state.draft[state.activeDay][wk]||'')}">
+        <input data-entry="${rk}" inputmode="numeric" placeholder="Reps" value="${esc(state.draft[state.activeDay][rk]||'')}">
+        <button class="done-btn ${isDone?'on':''}" data-done="${dk}" aria-label="Mark set ${si+1} complete">${isDone?'✓':'○'}</button>
+      </div>`
+    }
+    const card=document.createElement('section');card.className='exercise';
+    card.innerHTML=`<div class="ex-head"><div><div class="ex-title">${esc(e.name)}</div><div class="ex-sub">${e.sets} sets • ${esc(e.reps)} reps</div></div><div class="prev"><b>PREVIOUS</b><br>${esc(prevText)}</div></div><div class="note">${esc(e.note)}</div><div class="set-head"><div>SET</div><div>WEIGHT</div><div>REPS</div><div>DONE</div></div>${rows}<button class="rest-btn" data-rest="${e.rest}">Start ${e.rest}s Rest</button>`;
+    box.appendChild(card)
+  });
+  box.querySelectorAll('[data-entry]').forEach(i=>i.addEventListener('input',()=>{state.draft[state.activeDay][i.dataset.entry]=i.value.trim();persist()}));
+  box.querySelectorAll('[data-done]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.done;state.done[state.activeDay][k]=!state.done[state.activeDay][k];persist();renderWorkout()}));
+  box.querySelectorAll('[data-rest]').forEach(b=>b.addEventListener('click',()=>startRest(Number(b.dataset.rest)||60)));
+}
+function currentExercises(){collect();const p=PLANS[state.activeDay];return p.exercises.map((e,ei)=>({name:e.name,sets:Array.from({length:e.sets},(_,si)=>({weight:state.draft[state.activeDay][`${ei}-${si}-w`]||'',reps:state.draft[state.activeDay][`${ei}-${si}-r`]||''}))}))}
+function saveWorkout(){
+  const exercises=currentExercises();
+  if(!exercises.some(e=>e.sets.some(s=>s.weight||s.reps))){setStatus('Enter at least one weight or rep before saving.');return}
+  const date=$('sessionDate').value||today(),id=date+'|'+state.activeDay;
+  const rec={id,date,day:state.activeDay,bodyWeight:$('bodyWeight').value.trim(),durationSeconds:state.elapsed,savedAt:Date.now(),exercises};
+  const idx=state.logs.findIndex(x=>x.id===id);
+  if(idx>=0){state.logs[idx]=rec;setStatus('Workout updated — no duplicate created.')}else{state.logs.push(rec);setStatus('Workout saved.')}
+  state.logs.sort((a,b)=>b.savedAt-a.savedAt);persist();renderHistory();renderProgress();renderWorkout()
+}
+function renderHistory(){
+  const logs=[...state.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.savedAt-a.savedAt);
+  const total=logs.length, mins=logs.reduce((n,l)=>n+Math.floor((l.durationSeconds||0)/60),0), sets=logs.reduce((n,l)=>n+l.exercises.reduce((m,e)=>m+e.sets.filter(s=>s.weight||s.reps).length,0),0);
+  $('historyStats').innerHTML=`<div class="stat"><strong>${total}</strong><span>WORKOUTS</span></div><div class="stat"><strong>${mins}</strong><span>MINUTES</span></div><div class="stat"><strong>${sets}</strong><span>SETS LOGGED</span></div>`;
+  const w=$('history');w.innerHTML='';
+  if(!logs.length){w.innerHTML='<div class="history-card"><div class="history-detail">No saved workouts yet.</div></div>';return}
+  logs.forEach(l=>{
+    const filled=l.exercises.map(e=>{const s=e.sets.filter(x=>x.weight||x.reps);return s.length?e.name+': '+s.map(x=>(x.weight||'—')+'×'+(x.reps||'—')).join(', '):null}).filter(Boolean);
+    const c=document.createElement('div');c.className='history-card';
+    c.innerHTML=`<div class="history-top"><div><div class="history-title">${esc(l.date)} • Day ${esc(l.day)}</div><div class="history-detail">${Math.floor((l.durationSeconds||0)/60)} min${l.bodyWeight?' • BW '+esc(l.bodyWeight):''}</div></div><button class="tiny-btn" data-delete="${esc(l.id)}">Delete</button></div><div class="history-detail">${esc(filled.slice(0,5).join(' • '))}${filled.length>5?' • …':''}</div>`;
+    w.appendChild(c)
+  });
+  w.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{if(confirm('Delete this workout?')){state.logs=state.logs.filter(x=>x.id!==b.dataset.delete);persist();renderHistory();renderProgress();renderWorkout()}}))
+}
+function renderProgress(){
+  const p=$('progressList');p.innerHTML='';
+  const names=[];Object.values(PLANS).forEach(d=>d.exercises.forEach(e=>{if(!names.includes(e.name))names.push(e.name)}));
+  names.forEach(name=>{
+    let latest=null;
+    [...state.logs].sort((a,b)=>b.savedAt-a.savedAt).some(l=>{const e=l.exercises.find(x=>x.name===name);if(e&&e.sets.some(s=>s.weight||s.reps)){latest={log:l,ex:e};return true}return false});
+    if(!latest)return;
+    const loads=latest.ex.sets.filter(s=>s.weight||s.reps).map(s=>(s.weight||'—')+'×'+(s.reps||'—')).join(' • ');
+    const c=document.createElement('div');c.className='progress-card';c.innerHTML=`<div class="history-title">${esc(name)}</div><div class="history-detail">${esc(loads)}<br>Last logged: ${esc(latest.log.date)} • Day ${esc(latest.log.day)}</div>`;p.appendChild(c)
+  });
+  if(!p.children.length)p.innerHTML='<div class="progress-card"><div class="history-detail">Save your first workout and your latest loads will appear here.</div></div>'
+}
+function toggleSessionTimer(){
+  if(sessionTimer){clearInterval(sessionTimer);sessionTimer=null;$('timerBtn').textContent='Resume Workout';persist()}
+  else{sessionTimer=setInterval(()=>{state.elapsed++;$('timer').textContent=fmtTime(state.elapsed);if(state.elapsed%10===0)persist()},1000);$('timerBtn').textContent='Pause Workout'}
+}
+function resetTimer(){if(!confirm('Reset the workout timer to 00:00?'))return;if(sessionTimer){clearInterval(sessionTimer);sessionTimer=null}$('timerBtn').textContent='Start Workout';state.elapsed=0;$('timer').textContent='00:00';persist()}
+function startRest(seconds){
+  if(restTimer)clearInterval(restTimer);restRemaining=seconds;$('restCount').textContent=restRemaining;$('restOverlay').classList.add('show');
+  restTimer=setInterval(()=>{restRemaining--;if(restRemaining<=0){endRest()}else $('restCount').textContent=restRemaining},1000)
+}
+function endRest(){if(restTimer)clearInterval(restTimer);restTimer=null;$('restOverlay').classList.remove('show')}
+function download(name,text,type){const b=new Blob([text],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),500)}
+function backup(){persist();download('mega_gym_iphone_backup.json',JSON.stringify(state,null,2),'application/json')}
+function exportCsv(){if(!state.logs.length){alert('No saved workouts to export.');return}const rows=[['Date','Day','BodyWeight','DurationSeconds','Exercise','Set','Weight','Reps']];state.logs.forEach(l=>l.exercises.forEach(e=>e.sets.forEach((s,i)=>{if(s.weight||s.reps)rows.push([l.date,l.day,l.bodyWeight||'',l.durationSeconds||0,e.name,i+1,s.weight,s.reps])})));download('mega_gym_workout_history.csv',rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(',')).join('\n'),'text/csv')}
+function restore(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.logs)||!d.draft)throw 0;state=Object.assign(state,d);persist();renderAll();alert('Backup restored.')}catch(e){alert('That file is not a valid workout backup.')}};r.readAsText(file)}
+function renderAll(){$('timer').textContent=fmtTime(state.elapsed);renderWorkout();renderHistory();renderProgress()}
+document.querySelectorAll('.day-btn').forEach(b=>b.addEventListener('click',()=>{collect();state.activeDay=b.dataset.day;persist();renderWorkout();setStatus('')}));
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.view));if(b.dataset.view==='historyView')renderHistory();if(b.dataset.view==='progressView')renderProgress();window.scrollTo(0,0)}));
+$('timerBtn').addEventListener('click',toggleSessionTimer);$('saveBtn').addEventListener('click',saveWorkout);$('resetTimerBtn').addEventListener('click',resetTimer);
+$('clearBtn').addEventListener('click',()=>{if(confirm('Clear the current Day '+state.activeDay+' entries? Saved history will remain.')){state.draft[state.activeDay]={};state.done[state.activeDay]={};persist();renderWorkout()}});
+$('bodyWeight').addEventListener('input',()=>{state.bodyWeight=$('bodyWeight').value.trim();persist()});
+$('skipRest').addEventListener('click',endRest);$('addRest').addEventListener('click',()=>{restRemaining+=30;$('restCount').textContent=restRemaining});
+$('backupBtn').addEventListener('click',backup);$('csvBtn').addEventListener('click',exportCsv);$('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)restore(f);e.target.value=''});
+$('eraseBtn').addEventListener('click',()=>{if(confirm('Erase ALL saved workouts and entries? This cannot be undone unless you have a backup.')){localStorage.removeItem(KEY);state={activeDay:'A',logs:[],draft:{A:{},B:{},C:{}},done:{A:{},B:{},C:{}},bodyWeight:'',elapsed:0};renderAll()}});
+load();$('sessionDate').value=today();renderAll();
+</script>
+</body>
+</html>
